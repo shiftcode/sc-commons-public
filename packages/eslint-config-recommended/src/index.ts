@@ -2,7 +2,8 @@ import eslint from '@eslint/js'
 import eslintScPlugin from '@shiftcode/eslint-plugin-rules'
 import { defineConfig } from 'eslint/config'
 import eslintPrettier from 'eslint-config-prettier'
-import eslintPluginImport from 'eslint-plugin-import'
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
+import eslintPluginImport from 'eslint-plugin-import-x'
 import eslintPluginSimpleImportSort from 'eslint-plugin-simple-import-sort'
 import eslintPluginUnusedImports from 'eslint-plugin-unused-imports'
 import eslintTs from 'typescript-eslint'
@@ -14,12 +15,15 @@ export const DEFAULT_IGNORES: readonly string[] = [
   '.angular/**',
   'cdk.out/**',
   'cypress/reports/**',
+  'playwright-report/**',
 ]
 
 /**
  * define the shiftcode eslint config for typescript.
  * the function wraps given configs with some common settings and adds prettier rules at the end.
- * all that's left for you is to define the `languageOptions` and potential rules you want to override/add.
+ * all that's left for you is to define
+ * - the `languageOptions` (without any files filter!)
+ * - potential rules you want to override/add.
 
  * @example ```ts
  * import { defineScTsConfig } from '@shiftcode/eslint-config-recommended'
@@ -41,6 +45,17 @@ export const DEFAULT_IGNORES: readonly string[] = [
  * ```
  */
 export function defineScTsConfig(...configs: Parameters<typeof defineConfig>): ReturnType<typeof defineConfig> {
+  // the import resolver uses the same tsconfig as type-aware linting (e.g. `paths` of tsconfig.lint.json)
+  // -> workspace imports resolve to their sources and not to (possibly not yet built) dist files
+  const project = (configs as unknown[])
+    .flat(Infinity)
+    .map(
+      (c) =>
+        (c as { languageOptions?: { parserOptions?: { project?: unknown } } })?.languageOptions?.parserOptions?.project,
+    )
+    .filter((p): p is string | string[] => typeof p === 'string' || Array.isArray(p))
+    .at(-1)
+
   return defineConfig(
     {
       ignores: [...DEFAULT_IGNORES],
@@ -228,13 +243,17 @@ export function defineScTsConfig(...configs: Parameters<typeof defineConfig>): R
         import: eslintPluginImport,
         'unused-imports': eslintPluginUnusedImports,
       },
+      settings: {
+        // ts resolver: maps nodenext-style `./foo.js` to `./foo.ts`, respects tsconfig `paths` and package.json `exports`
+        'import-x/resolver-next': [createTypeScriptImportResolver({ alwaysTryTypes: true, project })],
+      },
       rules: {
         'import/order': 'off', // handled by simple-import-sort
         'import/no-deprecated': 'error',
         'import/first': 'error',
         'import/no-extraneous-dependencies': 'error',
         'import/newline-after-import': ['error', { count: 1 }], // do not change count - only works with prettier when 1
-        'import/no-internal-modules': ['error', { allow: ['aws-cdk-lib/*', '@aws-cdk/*'] }],
+        'import/no-unresolved': 'error',
 
         // no-unused-vars does not support a fixer for "unused imports" which is highly shitty.
         // therefore we use another plugin "unused-imports" which can splits up the unused-vars rule into two rules
