@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises'
 
 import { Ajv, ValidateFunction } from 'ajv'
 
-// eslint-disable-next-line import/no-internal-modules
 import awsSsoProfileConfigSchema from '../json-schemas/aws-sso-profiles-definition-schema.json' with { type: 'json' }
 
 export const DEFAULT_PATH_TO_AWS_SSO_CONFIG = '/aws/sso.config.json'

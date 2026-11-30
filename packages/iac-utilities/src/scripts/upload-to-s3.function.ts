@@ -7,7 +7,6 @@ import glob from 'fast-glob'
 import mime from 'mime'
 
 // keep import so it's copied to the dist folder
-// eslint-disable-next-line import/no-internal-modules
 import s3DefinitionSchema from '../json-schemas/s3-upload-definition-schema.json' with { type: 'json' }
 import { colorize, readFromStackOutput } from './script-utils.js'
 
