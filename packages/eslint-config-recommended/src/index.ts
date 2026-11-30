@@ -1,3 +1,5 @@
+import path from 'node:path'
+
 import eslint from '@eslint/js'
 import eslintScPlugin from '@shiftcode/eslint-plugin-rules'
 import { defineConfig } from 'eslint/config'
@@ -47,13 +49,7 @@ export const DEFAULT_IGNORES: readonly string[] = [
 export function defineScTsConfig(...configs: Parameters<typeof defineConfig>): ReturnType<typeof defineConfig> {
   // the import resolver uses the same tsconfig as type-aware linting (e.g. `paths` of tsconfig.lint.json)
   // -> workspace imports resolve to their sources and not to (possibly not yet built) dist files
-  const project = defineConfig(...configs)
-    .map(
-      (c) =>
-        (c as { languageOptions?: { parserOptions?: { project?: unknown } } })?.languageOptions?.parserOptions?.project,
-    )
-    .filter((p): p is string | string[] => typeof p === 'string' || Array.isArray(p))
-    .at(-1)
+  const project = getParserProjectPaths(configs)
 
   return defineConfig(
     {
@@ -293,4 +289,31 @@ export function defineScTsConfig(...configs: Parameters<typeof defineConfig>): R
 
     eslintPrettier,
   )
+}
+
+/**
+ * returns the effective `parserOptions.project` of the given configs as absolute paths/globs (or undefined if not defined).
+ * like flat config merging: the last config defining `project` / `tsconfigRootDir` wins.
+ */
+function getParserProjectPaths(configs: Parameters<typeof defineConfig>): string[] | undefined {
+  // `defineConfig` flattens nested arrays and `extends`.
+  // cast because eslint types `parserOptions` without the typescript-eslint specific options
+  const flatConfigs = defineConfig(...configs) as Array<{
+    languageOptions?: { parserOptions?: { project?: unknown; tsconfigRootDir?: unknown } }
+  }>
+
+  // find the last defined `tsconfigRootDir`
+  const tsconfigRootDir = flatConfigs
+    .map((c) => c.languageOptions?.parserOptions?.tsconfigRootDir)
+    .filter((d) => typeof d === 'string')
+    .at(-1)
+
+  // find the last defined `project` (tsconfig lookup)
+  const project = flatConfigs
+    .map((c) => c.languageOptions?.parserOptions?.project)
+    .filter((p) => typeof p === 'string' || Array.isArray(p))
+    .at(-1) as string | string[] | undefined
+
+  // the parser resolves relative project paths/globs against `tsconfigRootDir`, the resolver against cwd -> normalize
+  return project ? [project].flat().map((p) => path.resolve(tsconfigRootDir ?? '', p)) : undefined
 }
