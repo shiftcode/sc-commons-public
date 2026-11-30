@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [7.1.0](https://github.com/shiftcode/sc-commons-public/compare/%40shiftcode%2Fpublish-helper%407.0.0...%40shiftcode%2Fpublish-helper%407.1.0) (2026-11-30)
+
+### Features
+
+- **publish-libs:** allow to create gh release with `--create-release` flag ([bb27433](https://github.com/shiftcode/sc-commons-public/commit/bb274336849a3e38d07fac0d35d7aad4408578fd))
+
 # [7.0.0](https://github.com/shiftcode/sc-commons-public/compare/%40shiftcode%2Fpublish-helper%406.0.1...%40shiftcode%2Fpublish-helper%407.0.0) (2026-10-26)
 
 - build(dependencies)!: require lerna@10 ([a89bd37](https://github.com/shiftcode/sc-commons-public/commit/a89bd374bce0e0b7ef6153b4dc6f8f190b73abdb))
