@@ -47,8 +47,7 @@ export const DEFAULT_IGNORES: readonly string[] = [
 export function defineScTsConfig(...configs: Parameters<typeof defineConfig>): ReturnType<typeof defineConfig> {
   // the import resolver uses the same tsconfig as type-aware linting (e.g. `paths` of tsconfig.lint.json)
   // -> workspace imports resolve to their sources and not to (possibly not yet built) dist files
-  const project = (configs as unknown[])
-    .flat(Infinity)
+  const project = defineConfig(...configs)
     .map(
       (c) =>
         (c as { languageOptions?: { parserOptions?: { project?: unknown } } })?.languageOptions?.parserOptions?.project,
