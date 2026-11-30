@@ -1,7 +1,6 @@
 import { Ajv, ValidateFunction } from 'ajv'
 import { beforeEach, describe, expect, test } from 'vitest'
 
-// eslint-disable-next-line import/no-internal-modules
 import awsSssoProfilesSchema from '../src/json-schemas/aws-sso-profiles-definition-schema.json' with { type: 'json' }
 import invalidS3UploadDefinition from './invalid-aws-sso-profiles-definition.json' with { type: 'json' }
 import validS3UploadDefinition from './valid-aws-sso-profiles-definition.json' with { type: 'json' }

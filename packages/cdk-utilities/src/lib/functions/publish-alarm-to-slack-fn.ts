@@ -1,7 +1,7 @@
 import { CloudWatchLogs, FilterLogEventsRequest, FilterLogEventsResponse } from '@aws-sdk/client-cloudwatch-logs'
 import { fetchSsmStringParamValue } from '@shiftcode/lambda-utilities/ssm'
 import { simpleLambdaLogger as simpleLogger } from '@shiftcode/logger/node'
-import { Context, SNSEvent, SNSHandler, SNSMessage } from 'aws-lambda'
+import type { Context, SNSEvent, SNSHandler, SNSMessage } from 'aws-lambda'
 
 import type { AlarmMetadata } from '../alarming.construct.js'
 import { CustomCloudWatchAlarmMessage } from '../models/custom-cloudwatch-alarm-message.model.js'

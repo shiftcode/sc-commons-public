@@ -14,7 +14,7 @@ import {
   PlainTextElement,
   SectionBlock,
 } from '@slack/types'
-import { CloudWatchLogsDecodedData, CloudWatchLogsEvent, CloudWatchLogsHandler, Context } from 'aws-lambda'
+import type { CloudWatchLogsDecodedData, CloudWatchLogsEvent, CloudWatchLogsHandler, Context } from 'aws-lambda'
 
 import {
   createLogInsightsUrl,
