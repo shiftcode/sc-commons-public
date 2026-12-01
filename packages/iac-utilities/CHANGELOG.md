@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.0.4](https://github.com/shiftcode/sc-commons-public/compare/%40shiftcode%2Fiac-utilities%401.0.3...%40shiftcode%2Fiac-utilities%401.0.4) (2026-12-01)
+
+**Note:** Version bump only for package @shiftcode/iac-utilities
+
 ## [1.0.3](https://github.com/shiftcode/sc-commons-public/compare/%40shiftcode%2Fiac-utilities%401.0.2...%40shiftcode%2Fiac-utilities%401.0.3) (2026-10-26)
 
 **Note:** Version bump only for package @shiftcode/iac-utilities

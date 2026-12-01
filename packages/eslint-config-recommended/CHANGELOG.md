@@ -3,6 +3,16 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [9.0.0](https://github.com/shiftcode/sc-commons-public/compare/%40shiftcode%2Feslint-config-recommended%408.0.1...%40shiftcode%2Feslint-config-recommended%409.0.0) (2026-12-01)
+
+### Features
+
+- **eslint:** update to v10 ([40b76c1](https://github.com/shiftcode/sc-commons-public/commit/40b76c16fcdeeaef8638890918de8861e6a635fa))
+
+### BREAKING CHANGES
+
+- **eslint:** requires eslint @^10.15.0
+
 ## [8.0.1](https://github.com/shiftcode/sc-commons-public/compare/%40shiftcode%2Feslint-config-recommended%408.0.0...%40shiftcode%2Feslint-config-recommended%408.0.1) (2026-10-26)
 
 **Note:** Version bump only for package @shiftcode/eslint-config-recommended
