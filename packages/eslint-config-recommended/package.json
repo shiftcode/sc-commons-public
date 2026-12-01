@@ -1,6 +1,6 @@
 {
   "name": "@shiftcode/eslint-config-recommended",
-  "version": "8.0.1",
+  "version": "9.0.0-pr97.1",
   "description": "default shiftcode config for eslint",
   "repository": "https://github.com/shiftcode/sc-commons-public",
   "license": "MIT",
@@ -27,17 +27,18 @@
     "test:ci": "echo 'No tests'"
   },
   "dependencies": {
-    "@eslint/js": "^9.37.0",
-    "@shiftcode/eslint-plugin-rules": "^6.0.2",
-    "eslint": "^9.37.0",
+    "@eslint/js": "^10.0.1",
+    "@shiftcode/eslint-plugin-rules": "^7.0.0-pr97.1",
+    "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-import": "^2.32.0",
-    "eslint-plugin-simple-import-sort": "^12.1.1",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-import-x": "^4.18.1",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
     "eslint-plugin-unused-imports": "^4.4.1",
-    "typescript-eslint": "8.67.0"
+    "typescript-eslint": "8.73.0"
   },
   "devDependencies": {
-    "angular-eslint": "~21.3.1"
+    "angular-eslint": "~22.8.0"
   },
   "peerDependencies": {
     "angular-eslint": "^21.3.0 || ^22.0.0"

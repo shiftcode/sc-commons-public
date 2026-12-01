@@ -1,7 +1,6 @@
 import { Ajv, ValidateFunction } from 'ajv'
 import { beforeEach, describe, expect, test } from 'vitest'
 
-// eslint-disable-next-line import/no-internal-modules
 import s3DefinitionSchema from '../src/json-schemas/s3-upload-definition-schema.json' with { type: 'json' }
 import invalidS3UploadDefinition from './invalid-s3-upload-definition.json' with { type: 'json' }
 import validS3UploadDefinition from './valid-s3-upload-definition.json' with { type: 'json' }

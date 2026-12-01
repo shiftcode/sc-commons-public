@@ -1,4 +1,4 @@
-import { ConfigObject, Plugin, RuleDefinition } from '@eslint/core'
+import type { ConfigObject, Plugin, RuleDefinition } from '@eslint/core'
 
 import { denyParentIndexFileImportRule } from './rules/deny-parent-index-file-import.js'
 import { importDenyListRule } from './rules/import-denylist.js'

@@ -1,8 +1,11 @@
+import path from 'node:path'
+
 import eslint from '@eslint/js'
 import eslintScPlugin from '@shiftcode/eslint-plugin-rules'
 import { defineConfig } from 'eslint/config'
 import eslintPrettier from 'eslint-config-prettier'
-import eslintPluginImport from 'eslint-plugin-import'
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript'
+import eslintPluginImport from 'eslint-plugin-import-x'
 import eslintPluginSimpleImportSort from 'eslint-plugin-simple-import-sort'
 import eslintPluginUnusedImports from 'eslint-plugin-unused-imports'
 import eslintTs from 'typescript-eslint'
@@ -14,12 +17,15 @@ export const DEFAULT_IGNORES: readonly string[] = [
   '.angular/**',
   'cdk.out/**',
   'cypress/reports/**',
+  'playwright-report/**',
 ]
 
 /**
  * define the shiftcode eslint config for typescript.
  * the function wraps given configs with some common settings and adds prettier rules at the end.
- * all that's left for you is to define the `languageOptions` and potential rules you want to override/add.
+ * all that's left for you is to define
+ * - the `languageOptions` (without any files filter!)
+ * - potential rules you want to override/add.
 
  * @example ```ts
  * import { defineScTsConfig } from '@shiftcode/eslint-config-recommended'
@@ -41,6 +47,10 @@ export const DEFAULT_IGNORES: readonly string[] = [
  * ```
  */
 export function defineScTsConfig(...configs: Parameters<typeof defineConfig>): ReturnType<typeof defineConfig> {
+  // the import resolver uses the same tsconfig as type-aware linting (e.g. `paths` of tsconfig.lint.json)
+  // -> workspace imports resolve to their sources and not to (possibly not yet built) dist files
+  const project = getParserProjectPaths(configs)
+
   return defineConfig(
     {
       ignores: [...DEFAULT_IGNORES],
@@ -228,13 +238,17 @@ export function defineScTsConfig(...configs: Parameters<typeof defineConfig>): R
         import: eslintPluginImport,
         'unused-imports': eslintPluginUnusedImports,
       },
+      settings: {
+        // ts resolver: maps nodenext-style `./foo.js` to `./foo.ts`, respects tsconfig `paths` and package.json `exports`
+        'import-x/resolver-next': [createTypeScriptImportResolver({ alwaysTryTypes: true, project })],
+      },
       rules: {
         'import/order': 'off', // handled by simple-import-sort
         'import/no-deprecated': 'error',
         'import/first': 'error',
         'import/no-extraneous-dependencies': 'error',
         'import/newline-after-import': ['error', { count: 1 }], // do not change count - only works with prettier when 1
-        'import/no-internal-modules': ['error', { allow: ['aws-cdk-lib/*', '@aws-cdk/*'] }],
+        'import/no-unresolved': 'error',
 
         // no-unused-vars does not support a fixer for "unused imports" which is highly shitty.
         // therefore we use another plugin "unused-imports" which can splits up the unused-vars rule into two rules
@@ -275,4 +289,31 @@ export function defineScTsConfig(...configs: Parameters<typeof defineConfig>): R
 
     eslintPrettier,
   )
+}
+
+/**
+ * returns the effective `parserOptions.project` of the given configs as absolute paths/globs (or undefined if not defined).
+ * like flat config merging: the last config defining `project` / `tsconfigRootDir` wins.
+ */
+function getParserProjectPaths(configs: Parameters<typeof defineConfig>): string[] | undefined {
+  // `defineConfig` flattens nested arrays and `extends`.
+  // cast because eslint types `parserOptions` without the typescript-eslint specific options
+  const flatConfigs = defineConfig(...configs) as Array<{
+    languageOptions?: { parserOptions?: { project?: unknown; tsconfigRootDir?: unknown } }
+  }>
+
+  // find the last defined `tsconfigRootDir`
+  const tsconfigRootDir = flatConfigs
+    .map((c) => c.languageOptions?.parserOptions?.tsconfigRootDir)
+    .filter((d) => typeof d === 'string')
+    .at(-1)
+
+  // find the last defined `project` (tsconfig lookup)
+  const project = flatConfigs
+    .map((c) => c.languageOptions?.parserOptions?.project)
+    .filter((p) => typeof p === 'string' || Array.isArray(p))
+    .at(-1) as string | string[] | undefined
+
+  // the parser resolves relative project paths/globs against `tsconfigRootDir`, the resolver against cwd -> normalize
+  return project ? [project].flat().map((p) => path.resolve(tsconfigRootDir ?? '', p)) : undefined
 }
