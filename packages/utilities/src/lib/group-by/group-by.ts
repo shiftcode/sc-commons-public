@@ -6,7 +6,10 @@
  *  groupBy(['a', 'cc', 'dd', 'b'], 'length') //  { 1: ['a', 'b'], 2: ['cc', 'dd'] }
  * ```
  */
-export function groupBy<T>(collection: T[], propOrFn: keyof T | ((val: T) => string | number)): Record<string, T[]> {
+export function groupBy<T>(
+  collection: T[],
+  propOrFn: keyof T | ((val: T) => string | number),
+): Partial<Record<string, T[]>> {
   const valFn: (v: T) => any = typeof propOrFn === 'function' ? propOrFn : (v: T) => v[propOrFn]
   return collection.reduce(
     (u, i) => {

@@ -1,8 +1,15 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, expectTypeOf, test } from 'vitest'
 
 import { groupBy } from './group-by.js'
 
 describe('group by', () => {
+  test('missing groups are undefined', () => {
+    const groups = groupBy([1, 3], (value) => value % 2)
+    expectTypeOf(groups[0]).toEqualTypeOf<number[] | undefined>()
+    expect(groups[0]).toBeUndefined()
+    expect(groups[1]).toEqual([1, 3])
+  })
+
   test('numbers floor', () => {
     expect(groupBy([3.5, 3.2, 5.1, 5.0, 6], Math.floor)).toEqual({
       3: [3.5, 3.2],
