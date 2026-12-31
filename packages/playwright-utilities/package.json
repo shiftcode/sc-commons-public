@@ -1,6 +1,6 @@
 {
   "name": "@shiftcode/playwright-utilities",
-  "version": "0.1.0-pr100.1",
+  "version": "0.1.0-pr100.2",
   "description": "Utils for playwright tests",
   "repository": "https://github.com/shiftcode/sc-commons-public",
   "license": "MIT",
