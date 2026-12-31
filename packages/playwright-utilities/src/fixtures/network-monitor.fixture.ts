@@ -21,19 +21,39 @@ interface ExpectedFailure {
 const REDACTED_HEADERS = ['authorization', 'cookie']
 
 /**
- * Monitors all network requests of a page and collects those that fail
- * (status code >= 400 or request failures).
- * Tests can announce expected failures via {@link expectFailingRequest}.
+ * Monitors all network requests of a page:
+ * - collects those that fail (status code >= 400 or request failures).
+ *   Tests can announce expected failures via {@link expectFailingRequest}.
+ * - tracks the ongoing ones, tests can wait for them via {@link waitForOngoing}.
  */
 export class NetworkMonitor {
   readonly #page: Page
   readonly #failedRequests: FailedRequest[] = []
   readonly #expected: ExpectedFailure[] = []
+  /** the ongoing requests, each with a promise that resolves when the request ended */
+  readonly #ongoing = new Map<Request, PromiseWithResolvers<void>>()
 
   constructor(page: Page) {
     this.#page = page
+    this.#page.on('request', this.#onRequest)
+    this.#page.on('requestfinished', this.#onRequestEnded)
     this.#page.on('response', this.#onResponse)
     this.#page.on('requestfailed', this.#onRequestFailed)
+  }
+
+  /** the urls of the requests that have not ended yet */
+  get ongoingRequests(): readonly string[] {
+    return [...this.#ongoing.keys()].map((request) => request.url())
+  }
+
+  /**
+   * waits until the currently ongoing requests to the given url ended: their response is fully received or they failed.
+   * Requests started later are not awaited.
+   * @param url a string (matches if contained in the request url) or a RegExp
+   */
+  async waitForOngoing(url: string | RegExp): Promise<void> {
+    const matching = [...this.#ongoing].filter(([request]) => matchesUrl(url, request.url()))
+    await Promise.all(matching.map(async ([, ended]) => ended.promise))
   }
 
   /**
@@ -59,20 +79,25 @@ export class NetworkMonitor {
   }
 
   destroy(): void {
+    this.#page.removeListener('request', this.#onRequest)
+    this.#page.removeListener('requestfinished', this.#onRequestEnded)
     this.#page.removeListener('response', this.#onResponse)
     this.#page.removeListener('requestfailed', this.#onRequestFailed)
   }
 
   #matches(expected: ExpectedFailure, failure: FailedRequest): boolean {
-    if (expected.status !== undefined && expected.status !== failure.status) {
-      return false
-    }
-    if (typeof expected.matcher === 'string') {
-      return failure.url.includes(expected.matcher)
-    }
-    // a RegExp with the g or y flag continues at the end of its last match
-    expected.matcher.lastIndex = 0
-    return expected.matcher.test(failure.url)
+    return (
+      (expected.status === undefined || expected.status === failure.status) && matchesUrl(expected.matcher, failure.url)
+    )
+  }
+
+  readonly #onRequest = (request: Request): void => {
+    this.#ongoing.set(request, Promise.withResolvers())
+  }
+
+  readonly #onRequestEnded = (request: Request): void => {
+    this.#ongoing.get(request)?.resolve()
+    this.#ongoing.delete(request)
   }
 
   readonly #onResponse = (response: Response): void => {
@@ -94,6 +119,7 @@ export class NetworkMonitor {
   }
 
   readonly #onRequestFailed = (request: Request): void => {
+    this.#onRequestEnded(request)
     const errorText = request.failure()?.errorText ?? 'Unknown error'
     // chrome:  net::ERR_ABORTED
     // firefox: NS_BINDING_ABORTED
@@ -103,6 +129,15 @@ export class NetworkMonitor {
     }
     this.#failedRequests.push({ url: request.url(), status: 0, statusText: errorText })
   }
+}
+
+function matchesUrl(matcher: string | RegExp, url: string): boolean {
+  if (typeof matcher === 'string') {
+    return url.includes(matcher)
+  }
+  // a RegExp with the g or y flag continues at the end of its last match
+  matcher.lastIndex = 0
+  return matcher.test(url)
 }
 
 function redactHeaders(headers: Record<string, string>): Record<string, string> {
@@ -116,11 +151,16 @@ function redactHeaders(headers: Record<string, string>): Record<string, string> 
  * - there were failed requests (status code >= 400 or request failures) that were not announced
  * - or an announced failure did not happen.
  * The unexpected failures are attached as `failed-requests.json` to the test report.
+ *
+ * It also allows to wait for ongoing requests.
  * @example
  * ```ts
  * test('my test', async ({ page, networkMonitor }) => {
  *   networkMonitor.expectFailingRequest(/\/monthly$/)
  *   await page.route(/\/monthly$/, (route) => route.abort())
+ *   await page.goto('/my-page')
+ *   // wait for the svg requests to end
+ *   await networkMonitor.waitForOngoing(/\.svg$/)
  * })
  * ```
  */

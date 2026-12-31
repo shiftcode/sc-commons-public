@@ -37,6 +37,17 @@ describe('networkMonitor', () => {
     })
   })
 
+  describe('ongoing requests', () => {
+    // the assertions are part of the scenarios
+    it.each([
+      'waits for an ongoing request',
+      'waits for a failing ongoing request',
+      'waits only for the matching ongoing requests',
+    ])('%s', (scenario) => {
+      expect(results[scenario]).toMatchObject({ status: 'passed', errors: [] })
+    })
+  })
+
   describe('fails the test with the unexpected failures', () => {
     it.each([
       ['unexpected 500', '/status/500', 500],

@@ -30,6 +30,16 @@ test('shows an error when loading fails', async ({ page, networkMonitor }) => {
 })
 ```
 
+It also tracks the ongoing requests, a test can wait for them to end:
+
+```ts
+test('shows the icons', async ({ page, networkMonitor }) => {
+  await page.goto('/my-page')
+  await networkMonitor.waitForOngoing(/\.svg$/)
+  // ...
+})
+```
+
 ### registerCleanup
 
 Registers functions to run after the test, also if it failed. All of them run, in parallel, even if one fails.
