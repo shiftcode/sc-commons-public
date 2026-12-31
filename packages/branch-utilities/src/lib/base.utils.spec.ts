@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { BranchInfo, getBranchInfo, isProduction, isPullRequest, parseBranchName } from './base.utils.js'
-import { CustomGitHubContext, GithubActionEnv, GitHubContext } from './types/index.js'
+import { GithubActionEnv } from './types/index.js'
 import { CustomScOverrideEnv } from './types/sc-override-env-var.type.js'
 
 describe('base utils', () => {
@@ -50,12 +50,10 @@ describe('base utils', () => {
     })
 
     test('works when Github Workflow master', () => {
-      const env: Partial<GithubActionEnv & CustomGitHubContext> = {
+      const env: Partial<GithubActionEnv> = {
         GITHUB_ACTIONS: 'true',
         GITHUB_EVENT_NAME: 'push',
-        GITHUB_CONTEXT: JSON.stringify({
-          ref: 'refs/heads/master',
-        } satisfies Partial<GitHubContext>),
+        GITHUB_REF_NAME: 'master',
       }
       expect(getBranchInfo(env)).toEqual({
         branchName: 'master',

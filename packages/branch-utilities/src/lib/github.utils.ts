@@ -1,4 +1,4 @@
-import { CustomGitHubContext, GithubActionEnv, GitHubContext } from './types/index.js'
+import { CustomGitHubContext, GithubActionEnv } from './types/index.js'
 
 /**
  *  checks if running inside a gitHub workflow
@@ -26,16 +26,15 @@ export function isGithubPullRequest(env: GithubActionEnv): boolean {
  */
 export function getGithubBranchName(env: GithubActionEnv): string {
   if (isGithubPullRequest(env)) {
-    if (env.GITHUB_HEAD_REF) {
-      return env.GITHUB_HEAD_REF
+    if (!env.GITHUB_HEAD_REF) {
+      throw new Error('env var GITHUB_HEAD_REF must be defined')
     }
-    throw new Error('env var GITHUB_HEAD_REF must be defined')
+    return env.GITHUB_HEAD_REF
   } else {
-    if (hasGithubContext(env)) {
-      const ctx: GitHubContext = JSON.parse(env.GITHUB_CONTEXT)
-      return ctx.ref.replace('refs/heads/', '')
+    if (!env.GITHUB_REF_NAME) {
+      throw new Error(`env var GITHUB_REF_NAME must be defined`)
     }
-    throw new Error(`env var GITHUB_CONTEXT must be defined`)
+    return env.GITHUB_REF_NAME
   }
 }
 

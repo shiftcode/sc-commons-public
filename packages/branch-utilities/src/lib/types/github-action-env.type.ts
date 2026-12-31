@@ -43,8 +43,20 @@ export interface GithubActionEnv {
    */
   GITHUB_SHA?: string
 
-  /** Only set for forked repositories. The branch of the head repository. */
+  /**
+   * The head ref or source branch of the pull request in a workflow run.
+   * This property is only set when the event that triggers a workflow run is either pull_request or pull_request_target.
+   * For example, feature-branch-1.
+   */
   GITHUB_HEAD_REF?: string
+
+  /**
+   * The short ref name of the branch or tag that triggered the workflow run.
+   * This value matches the branch or tag name shown on GitHub.
+   * For example, feature-branch-1.
+   * For pull requests that were not merged, the format is <pr_number>/merge.
+   */
+  GITHUB_REF_NAME: string
 
   /** Only set for forked repositories. The branch of the base repository. */
   GITHUB_BASE_REF?: string
