@@ -42,8 +42,8 @@
     "jsurl": "^0.1.5"
   },
   "peerDependencies": {
-    "@shiftcode/branch-utilities": "^6.0.0 || ^6.0.0-pr254",
-    "@shiftcode/iac-utilities": "^1.0.1 || ^1.0.1-pr254",
+    "@shiftcode/branch-utilities": "^6.0.0 || ^6.2.0-pr102",
+    "@shiftcode/iac-utilities": "^1.0.1 || ^1.0.5-pr102",
     "aws-cdk-lib": "^2.260.0",
     "constructs": "^10.0.0",
     "tslib": "^2.3.0"
