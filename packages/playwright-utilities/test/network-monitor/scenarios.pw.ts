@@ -70,6 +70,14 @@ test('announced by regexp and status', async ({ page, networkMonitor: monitor })
   await request(page, '/status/404')
 })
 
+test('announced by global and sticky regexp', async ({ page, networkMonitor: monitor }) => {
+  // such a regexp keeps state between matches
+  monitor.expectFailingRequest(/\/status\/500$/g)
+  monitor.expectFailingRequest(/http:\/\/[^/]+\/status\/404/y)
+  await request(page, '/status/500')
+  await request(page, '/status/404')
+})
+
 test('announced network failure', async ({ page, networkMonitor: monitor }) => {
   monitor.expectFailingRequest('/reset', 0)
   await request(page, '/reset')

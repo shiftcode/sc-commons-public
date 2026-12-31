@@ -64,12 +64,15 @@ export class NetworkMonitor {
   }
 
   #matches(expected: ExpectedFailure, failure: FailedRequest): boolean {
-    return (
-      (expected.status === undefined || expected.status === failure.status) &&
-      (typeof expected.matcher === 'string'
-        ? failure.url.includes(expected.matcher)
-        : expected.matcher.test(failure.url))
-    )
+    if (expected.status !== undefined && expected.status !== failure.status) {
+      return false
+    }
+    if (typeof expected.matcher === 'string') {
+      return failure.url.includes(expected.matcher)
+    }
+    // a RegExp with the g or y flag continues at the end of its last match
+    expected.matcher.lastIndex = 0
+    return expected.matcher.test(failure.url)
   }
 
   readonly #onResponse = (response: Response): void => {
@@ -127,17 +130,21 @@ export const networkMonitor: TestFixture<NetworkMonitor, PlaywrightTestArgs> = a
   monitor.destroy()
 
   const unmet = monitor.unmetExpectations
-  if (unmet.length > 0) {
-    throw new Error(`Expected failing requests did not fail:\n${unmet.map((u) => `- ${u}`).join('\n')}`)
-  }
-
   const unexpected = monitor.unexpectedFailures
+
+  // attached first: the details are needed as well when the test fails for an unmet expectation
   if (unexpected.length > 0) {
     await testInfo.attach('failed-requests.json', {
       body: JSON.stringify(unexpected, null, 2),
       contentType: 'application/json',
     })
+  }
 
+  if (unmet.length > 0) {
+    throw new Error(`Expected failing requests did not fail:\n${unmet.map((u) => `- ${u}`).join('\n')}`)
+  }
+
+  if (unexpected.length > 0) {
     throw new Error(
       `There were failed requests:\n${unexpected.map((req) => `- ${req.url} (status: ${req.status})`).join('\n')}`,
     )

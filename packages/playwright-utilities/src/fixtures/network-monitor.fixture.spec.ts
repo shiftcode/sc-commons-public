@@ -30,6 +30,7 @@ describe('networkMonitor', () => {
       'aborted request',
       'announced by string',
       'announced by regexp and status',
+      'announced by global and sticky regexp',
       'announced network failure',
     ])('%s', (scenario) => {
       expect(results[scenario]).toMatchObject({ status: 'passed', errors: [] })
@@ -90,6 +91,14 @@ describe('networkMonitor', () => {
       const attachment = results['unexpected network failure'].attachments['failed-requests.json']
       expect(JSON.parse(attachment)).toEqual([
         { url: `${baseURL}/reset`, status: 0, statusText: expect.stringMatching(/^net::ERR_/) as unknown },
+      ])
+    })
+
+    it('also when the test fails for an unmet expectation', () => {
+      // announced with status 404, failed with 500
+      const attachment = results['announced with another status'].attachments['failed-requests.json']
+      expect(JSON.parse(attachment)).toEqual([
+        expect.objectContaining({ url: `${baseURL}/status/500`, status: 500 }) as unknown,
       ])
     })
 
