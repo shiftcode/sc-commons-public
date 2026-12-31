@@ -39,6 +39,9 @@ Public helper packages with commonly used utilities / helpers.
 > [![@shiftcode/nest-logger](https://img.shields.io/github/package-json/v/shiftcode/sc-commons-public?filename=packages%2Fnest-logger%2Fpackage.json&label=%40shiftcode%2Fnest-logger)](packages/nest-logger)\
 > NestJS LogTransport to use with the @shiftcode/logger package.
 
+> [![@shiftcode/playwright-utilities](https://img.shields.io/github/package-json/v/shiftcode/sc-commons-public?filename=packages%2Fplaywright-utilities%2Fpackage.json&label=%40shiftcode%2Fplaywright-utilities)](packages/playwright-utilities)\
+> Utils for playwright tests
+
 > [![@shiftcode/publish-helper](https://img.shields.io/github/package-json/v/shiftcode/sc-commons-public?filename=packages%2Fpublish-helper%2Fpackage.json&label=%40shiftcode%2Fpublish-helper)](packages/publish-helper)\
 > scripts to prepare and publish libs inside mono-repos with lerna
 
