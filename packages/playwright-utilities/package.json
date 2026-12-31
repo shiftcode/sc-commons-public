@@ -1,0 +1,39 @@
+{
+  "name": "@shiftcode/playwright-utilities",
+  "version": "0.0.0",
+  "description": "Utils for playwright tests",
+  "repository": "https://github.com/shiftcode/sc-commons-public",
+  "license": "MIT",
+  "author": "shiftcode GmbH <team@shiftcode.ch>",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf ./dist && tsc",
+    "format": "prettier --write .",
+    "lint": "eslint --fix --cache .",
+    "lint:ci": "eslint .",
+    "prepublish": "node ../publish-helper/dist/prepare-dist.js",
+    "test": "vitest --cache --run --passWithNoTests",
+    "test:ci": "vitest --no-cache --run --passWithNoTests",
+    "test:watch": "vitest --cache"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.66.1",
+    "tslib": "^2.3.0"
+  },
+  "engines": {
+    "node": ">=24.10.2"
+  },
+  "publishConfig": {
+    "directory": "dist"
+  }
+}

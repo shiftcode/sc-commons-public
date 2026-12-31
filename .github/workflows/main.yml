@@ -52,6 +52,9 @@ jobs:
       # install dependencies
       - name: Install
         run: HUSKY=0 npm ci
+      # browser for the tests of @shiftcode/playwright-utilities
+      - name: Install Playwright Browser
+        run: npx playwright install --with-deps --only-shell chromium
       # test
       - name: Test
         run: npm run test:ci

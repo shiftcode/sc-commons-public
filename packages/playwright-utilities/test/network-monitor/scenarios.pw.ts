@@ -1,0 +1,93 @@
+/**
+ * Scenarios for the networkMonitor fixture. Some of them are meant to fail:
+ * the expected outcome of each is asserted in `src/fixtures/network-monitor.fixture.spec.ts`.
+ */
+import { type Page, test as base } from '@playwright/test'
+
+import { type NetworkMonitor, networkMonitor } from '../../src/fixtures/network-monitor.fixture.js'
+
+const test = base.extend<{ networkMonitor: NetworkMonitor }>({
+  networkMonitor: [networkMonitor, { auto: true }],
+})
+
+interface RequestOptions {
+  method: string
+  headers: Record<string, string>
+  body: string
+}
+
+/** resolves when the request is done, whether it failed or not */
+async function request(page: Page, path: string, options?: RequestOptions): Promise<void> {
+  await page.evaluate(
+    async ([url, init]) =>
+      fetch(url, init).then(
+        () => undefined,
+        () => undefined,
+      ),
+    [path, options] as const,
+  )
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/')
+})
+
+test('no failing request', async ({ page }) => {
+  await request(page, '/status/200')
+})
+
+test('unexpected 500', async ({ page }) => {
+  await request(page, '/status/500', {
+    method: 'POST',
+    headers: { authorization: 'Bearer secret-token', 'x-custom': 'visible' },
+    body: 'the-body',
+  })
+})
+
+test('unexpected 404', async ({ page }) => {
+  await request(page, '/status/404')
+})
+
+test('unexpected network failure', async ({ page }) => {
+  await request(page, '/reset')
+})
+
+test('aborted request', async ({ page }) => {
+  const requested = page.waitForRequest(/\/slow$/)
+  await page.evaluate(() => void fetch('/slow').catch(() => undefined))
+  await requested
+  // the navigation aborts the pending request
+  await page.goto('/')
+})
+
+test('announced by string', async ({ page, networkMonitor: monitor }) => {
+  monitor.expectFailingRequest('/status/500')
+  await request(page, '/status/500')
+})
+
+test('announced by regexp and status', async ({ page, networkMonitor: monitor }) => {
+  monitor.expectFailingRequest(/\/status\/\d+$/, 404)
+  await request(page, '/status/404')
+})
+
+test('announced network failure', async ({ page, networkMonitor: monitor }) => {
+  monitor.expectFailingRequest('/reset', 0)
+  await request(page, '/reset')
+})
+
+test('announced failure among others', async ({ page, networkMonitor: monitor }) => {
+  monitor.expectFailingRequest('/status/500')
+  await request(page, '/status/500')
+  await request(page, '/status/403')
+})
+
+test('announced with another status', async ({ page, networkMonitor: monitor }) => {
+  monitor.expectFailingRequest('/status/500', 404)
+  await request(page, '/status/500')
+})
+
+test('announced but not failing', async ({ page, networkMonitor: monitor }) => {
+  monitor.expectFailingRequest('/status/200')
+  monitor.expectFailingRequest(/\/never-requested$/)
+  await request(page, '/status/200')
+})
